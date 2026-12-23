@@ -15,9 +15,11 @@ const resetSchema = Yup.object({
     .required("ایمیل الزامی است.")
     .email("فرمت ایمیل معتبر نیست."),
 });
+
 function ResetStep1() {
   const navigate = useNavigate();
   const forgetPasswordMutation = useForgetPassword();
+
   const formik = useFormik({
     initialValues: {
       email: "",
@@ -54,13 +56,20 @@ function ResetStep1() {
 
   return (
     <AuthLayout image={reset1Image}>
-      <div dir="rtl" className="flex h-full w-full max-w-100 flex-col">
-        {/* دکمه صفحه اصلی */}
-        <div className="mt-15 flex w-full justify-start">
+      <div
+        dir="rtl"
+        className="mx-auto flex h-full w-full max-w-[400px] flex-col"
+      >
+        {/* بازگشت */}
+        <div className="mt-5 flex w-full justify-start sm:mt-10 lg:mt-15">
           <button
             type="button"
             onClick={() => navigate("/login")}
-            className="flex items-center gap-2 text-sm font-bold text-[#006B85]"
+            className="
+              flex items-center gap-2 text-xs font-bold
+              text-[#006B85] transition-colors hover:text-[#009E89]
+              sm:text-sm dark:text-[#24C6AE]
+            "
           >
             <span>بازگشت</span>
             <span>←</span>
@@ -68,18 +77,19 @@ function ResetStep1() {
         </div>
 
         {/* عنوان و توضیحات */}
-        <div className="mt-12.5 text-center">
-          <h1 className="text-[20px] font-bold leading-7.5 text-[#009E89]">
+        <div className="mt-8 text-center sm:mt-10 lg:mt-12.5">
+          <h1 className="text-xl font-bold leading-8 text-[#009E89] sm:text-2xl">
             فراموشی رمز عبور
           </h1>
 
-          <p className="mt-25 text-[12px] leading-5 text-[#353535]">
+          <p className="mt-4 text-xs leading-6 text-[#353535] sm:mt-6 sm:text-sm dark:text-gray-300">
             ایمیل خود را برای تغییر رمز درخواست وارد کنید
           </p>
         </div>
+
         <form onSubmit={formik.handleSubmit}>
           {/* ورودی ایمیل */}
-          <div className="mt-7.5 w-full">
+          <div className="mt-6 w-full sm:mt-8">
             <FormInput
               placeholder="ایمیل خود را وارد کنید"
               name="email"
@@ -107,12 +117,14 @@ function ResetStep1() {
             />
 
             {formik.touched.email && formik.errors.email && (
-              <p className="mt-2 text-xs text-red-500">{formik.errors.email}</p>
+              <p className="mt-1.5 text-xs text-red-500 sm:mt-2">
+                {formik.errors.email}
+              </p>
             )}
           </div>
 
           {/* دکمه ارسال درخواست */}
-          <div className="mt-3.75 w-full">
+          <div className="mt-4 w-full sm:mt-5">
             <AuthButton
               type="submit"
               disabled={forgetPasswordMutation.isPending}

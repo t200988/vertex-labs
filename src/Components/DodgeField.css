@@ -1,0 +1,101 @@
+
+.dodge-field {
+  --df-ink: #008c78;
+  --df-contrast: #ffffff;
+  --df-height: 90px;
+  --df-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--df-height);
+}
+
+.dodge-field__mover {
+  display: inline-grid;
+  will-change: transform;
+}
+
+.dodge-field__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 190px;
+  height: 48px;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 140 120 / 12%),
+    0 4px 12px rgb(0 0 0 / 8%);
+  margin: 0;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--df-ink);
+  color: var(--df-contrast);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 160ms var(--df-ease-out),
+    background-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.dodge-field__pill:disabled {
+  cursor: default;
+}
+
+.dodge-field__mover[data-relented="true"] .dodge-field__pill {
+  background: #008c78;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgb(0 140 120 / 25%);
+}
+
+.dodge-field__pill:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.dodge-field__pill:focus-visible {
+  outline: 2px solid #008c78;
+  outline-offset: 4px;
+}
+
+.dodge-field__labels {
+  display: grid;
+}
+
+.dodge-field__label {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition:
+    opacity 200ms ease,
+    filter 200ms ease;
+}
+
+.dodge-field__label[data-active="false"] {
+  opacity: 0;
+  filter: blur(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dodge-field__pill {
+    transition:
+      background-color 220ms ease,
+      color 220ms ease;
+  }
+
+  .dodge-field__mover {
+    will-change: auto;
+  }
+
+  .dodge-field__label {
+    filter: none;
+  }
+}

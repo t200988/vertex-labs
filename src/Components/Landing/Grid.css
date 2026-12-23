@@ -1,0 +1,31 @@
+@media (max-width: 639px) {
+  .news-card {
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+  }
+
+  .news-card-image {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .news-card-glare::after {
+    display: none;
+  }
+
+  .news-light-effect {
+    opacity: 0;
+  }
+
+  .news-card-featured {
+    border-radius: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-card,
+  .news-card-image,
+  .news-card-glare::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

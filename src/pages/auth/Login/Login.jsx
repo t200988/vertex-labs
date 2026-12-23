@@ -26,15 +26,15 @@ const loginSchema = Yup.object({
 
   password: Yup.string().required("رمز عبور الزامی است."),
 });
+
 const Login = () => {
-  console.log("LOGIN COMPONENT RENDERED");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
-
   const [rememberMe, setRememberMe] = useState(false);
 
   const navigate = useNavigate();
   const loginMutation = useLogin();
+
   const formik = useFormik({
     initialValues: {
       email: "",
@@ -96,32 +96,48 @@ const Login = () => {
     }, 1500);
   };
 
-  if (error) {
-    return <NotFound />;
-  }
-
-  if (loading) {
-    return <Loading />;
-  }
+  if (error) return <NotFound />;
+  if (loading) return <Loading />;
 
   return (
     <AuthLayout image={loginImage}>
-      <div dir="rtl" className="w-full max-w-100">
+      <div
+        dir="rtl"
+        className="
+          mx-auto w-full max-w-[420px] min-w-0
+          px-1
+          sm:px-2
+          md:max-w-[440px]
+          lg:max-w-[460px]
+        "
+      >
         <button
           type="button"
           onClick={() => goToPage("/")}
-          className="mb-8 flex w-full items-center justify-start gap-2 text-[#006B85]"
+          className="
+            mb-6 flex w-fit items-center justify-start gap-2
+            rounded-xl py-2 text-[#006B85]
+            transition-all duration-200 hover:gap-3
+            sm:mb-8
+          "
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 3 3 10v10a1 1 0 0 0 1 1h6v-6h4v6h6a1 1 0 0 0 1-1V10l-9-7Z" />
           </svg>
           <span className="text-sm font-bold">صفحه اصلی</span>
         </button>
-        <h1 className="text-2xl font-bold text-[#009E89]">
-          ورود به حساب کاربری
-        </h1>
-        <form onSubmit={formik.handleSubmit}>
-          <div className="mt-6">
+
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-xl font-extrabold leading-relaxed text-[#009E89] sm:text-2xl">
+            ورود به حساب کاربری
+          </h1>
+          <p className="mt-1 text-xs leading-6 text-gray-500 sm:text-sm">
+            برای ادامه، اطلاعات حساب کاربری خود را وارد کنید.
+          </p>
+        </div>
+
+        <form onSubmit={formik.handleSubmit} className="w-full">
+          <div className="min-w-0">
             <FormInput
               placeholder="ایمیل یا شماره تماس"
               name="email"
@@ -140,11 +156,15 @@ const Login = () => {
                 </svg>
               }
             />
+
             {formik.touched.email && formik.errors.email && (
-              <p className="mt-1 text-xs text-red-500">{formik.errors.email}</p>
+              <p className="mt-1.5 text-xs leading-5 text-red-500">
+                {formik.errors.email}
+              </p>
             )}
           </div>
-          <div className="mt-8">
+
+          <div className="mt-6 min-w-0 sm:mt-7">
             <FormInput
               placeholder="رمز عبور"
               type="password"
@@ -164,24 +184,41 @@ const Login = () => {
                 </svg>
               }
             />
+
             {formik.touched.password && formik.errors.password && (
-              <p className="mt-1 text-xs text-red-500">
+              <p className="mt-1.5 text-xs leading-5 text-red-500">
                 {formik.errors.password}
               </p>
             )}
           </div>
 
-          <div className="mt-3 flex items-center justify-between">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-[#353535]">
+          <div
+            className="
+            mt-4 flex flex-wrap items-center justify-between
+            gap-x-3 gap-y-3
+            sm:mt-5
+          "
+          >
+            <label className="flex cursor-pointer items-center gap-2 text-xs text-[#353535] sm:text-sm">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
                 className="peer hidden"
               />
-              <span className="flex h-6 w-6 items-center justify-center rounded-[10px] border-2 border-[#009E89] transition-colors duration-200 peer-checked:bg-[#009E89]">
+              <span
+                className="
+                flex h-5 w-5 shrink-0 items-center justify-center
+                rounded-md border-2 border-[#009E89]
+                transition-colors duration-200
+                peer-checked:bg-[#009E89]
+                sm:h-6 sm:w-6 sm:rounded-[8px]
+              "
+              >
                 {rememberMe && (
-                  <span className="text-xl font-bold text-white">✓</span>
+                  <span className="text-base font-bold text-white sm:text-xl">
+                    ✓
+                  </span>
                 )}
               </span>
               مرا به خاطر بسپار
@@ -190,22 +227,40 @@ const Login = () => {
             <button
               type="button"
               onClick={() => goToPage("/reset-password")}
-              className="text-sm text-[#009E89]"
+              className="
+                text-xs font-medium text-[#009E89]
+                transition-colors hover:text-[#006B85]
+                sm:text-sm
+              "
             >
               فراموشی رمز عبور
             </button>
           </div>
 
-          <AuthButton type="submit" disabled={loginMutation.isPending}>
-            {loginMutation.isPending ? "در حال ورود..." : "ورود به حساب کاربری"}
-          </AuthButton>
+          <div className="mt-6 sm:mt-8">
+            <AuthButton type="submit" disabled={loginMutation.isPending}>
+              {loginMutation.isPending
+                ? "در حال ورود..."
+                : "ورود به حساب کاربری"}
+            </AuthButton>
+          </div>
         </form>
-        <div className="mt-5 text-center text-sm">
+
+        <div
+          className="
+          mt-5 flex flex-wrap items-center justify-center
+          gap-1 text-center text-xs sm:mt-6 sm:text-sm
+        "
+        >
           <span className="text-[#353535]">حساب کاربری ندارید؟</span>
+
           <button
             type="button"
             onClick={() => goToPage("/register")}
-            className="mr-1 font-bold text-[#009E89]"
+            className="
+              font-bold text-[#009E89]
+              transition-colors hover:text-[#006B85]
+            "
           >
             ثبت نام
           </button>

@@ -26,17 +26,10 @@ import BackToTop from "../../Components/Common/BackToTop";
 
 const CourseDetails = () => {
   const [activeTab, setActiveTab] = useState("details");
-
-  // دریافت شناسه دوره از URL
   const { id } = useParams();
 
-  // دریافت جزئیات دوره از API
   const { data, isPending, isError } = useCourseDetail(id);
 
-  console.log("Course ID:", id);
-  console.log("Course Details:", data);
-
-  // تاریخ و ساعت شروع دوره
   const startDate = data?.startTime
     ? new Date(data.startTime).toLocaleDateString("fa-IR")
     : "—";
@@ -48,7 +41,6 @@ const CourseDetails = () => {
       })
     : "—";
 
-  // پردازش توضیحات دوره
   let descriptionData = null;
 
   try {
@@ -72,35 +64,99 @@ const CourseDetails = () => {
   if (isError || !data) {
     return <NotFound />;
   }
-  console.log("Course ID:", id);
-  console.log("Course Details:", data);
-  console.log("courseRate:", data?.courseRate);
-  console.log("rating:", data?.courseRate?.avg);
+
+  const courseInfoProps = {
+    courseId: id,
+    title: data?.title,
+    discount: "50%",
+    startDate,
+    startTime,
+    finishTime: "11:00",
+    capacity: data?.capacity,
+    newPrice: data?.cost?.toLocaleString("en-US"),
+    oldPrice: "500,000",
+  };
+
+  const courseStatsProps = {
+    member: data?.studentCount ?? 0,
+    time: "90",
+    levele: data?.courseLevelName ?? "-",
+    now: data?.courseStatusName ?? "-",
+  };
+
   return (
-    <div dir="rtl">
+    <div
+      dir="rtl"
+      className="min-h-screen overflow-x-clip bg-[#F3F4F6] dark:bg-[#151b2b]"
+    >
       <Navbar />
 
-      <main className="mx-auto max-w-7xl px-4 py-8">
-        {/* Course Header */}
-        <CourseHeader title={data?.title} />
+      <main className="mx-auto w-full max-w-7xl px-3 py-3 sm:px-4 sm:py-8">
+        <div className="mb-3 sm:mb-4 lg:mb-6">
+          <CourseHeader title={data?.title} />
+        </div>
 
-        {/* Main Content */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Sidebar */}
+        {/* Mobile Layout */}
+        <div className="flex flex-col gap-3 lg:hidden">
+          <div className="overflow-hidden rounded-xl sm:rounded-2xl">
+            <CourseBanner image={CourseImage} title={data?.title} />
+          </div>
+
+          <div className="rounded-xl bg-white p-3 shadow-sm dark:bg-[#283046]">
+            <CourseInformation courseId={id} data={data} />
+          </div>
+
+          <div className="grid grid-cols-2 items-stretch gap-2">
+            <div className="min-w-0">
+              <CourseRating rating={data?.courseRate ?? 0} />
+            </div>
+
+            <div className="min-w-0">
+              <InstructorCard
+                name={data?.teacherName}
+                profileImage={profile}
+                teacherId={data?.teacherId}
+              />
+            </div>
+          </div>
+
+          <CourseInfo {...courseInfoProps} />
+
+          <div className="overflow-hidden rounded-xl">
+            <StatusBar activeTab={activeTab} setActiveTab={setActiveTab} />
+          </div>
+
+          {activeTab === "details" && (
+            <motionless>
+              <div className="flex flex-col gap-3">
+                <div className="rounded-xl bg-white p-3 shadow-sm dark:bg-[#283046]">
+                  <CourseStats {...courseStatsProps} />
+                </div>
+
+                <div className="rounded-xl bg-white p-3 shadow-sm dark:bg-[#283046]">
+                  <CourseDescribtion
+                    discribtion={descriptionBlocks}
+                    title={data?.title}
+                  />
+                </div>
+              </div>
+            </motionless>
+          )}
+
+          {activeTab === "reviews" && (
+            <div className="rounded-xl bg-white p-3 shadow-sm dark:bg-[#283046]">
+              <CourseReviews courseId={id} />
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Layout */}
+        <div className="hidden grid-cols-1 gap-6 lg:grid lg:grid-cols-3">
           <aside className="flex flex-col gap-6 lg:col-span-1">
-            <CourseInfo
-              courseId={id}
-              title={data?.title}
-              discount="50%"
-              startDate={startDate}
-              startTime={startTime}
-              finishTime="11:00"
-              capacity={data?.capacity}
-              newPrice={data?.cost?.toLocaleString("en-US")}
-              oldPrice="500,000"
-            />
+            <CourseInfo {...courseInfoProps} />
 
             <CourseRating rating={data?.courseRate ?? 0} />
+
             <InstructorCard
               name={data?.teacherName}
               profileImage={profile}
@@ -108,38 +164,39 @@ const CourseDetails = () => {
             />
           </aside>
 
-          {/* Main Column */}
           <div className="flex flex-col gap-6 lg:col-span-2">
             <CourseBanner image={CourseImage} title={data?.title} />
+
             <CourseInformation courseId={id} data={data} />
+
             <StatusBar activeTab={activeTab} setActiveTab={setActiveTab} />
+
             {activeTab === "details" && (
               <>
-                <CourseStats
-                  member={data?.studentCount ?? 0}
-                  time="90"
-                  levele={data?.courseLevelName ?? "-"}
-                  now={data?.courseStatusName ?? "-"}
-                />
+                <CourseStats {...courseStatsProps} />
 
                 <CourseDescribtion
-  discribtion={descriptionBlocks}
-  title={data?.title}
-/>
+                  discribtion={descriptionBlocks}
+                  title={data?.title}
+                />
               </>
             )}
+
             {activeTab === "reviews" && <CourseReviews courseId={id} />}
           </div>
         </div>
 
         {/* Related Courses */}
-        <Courses
-          variant="related"
-          title="دوره‌های مرتبط"
-          showSubtitle={false}
-          showViewAll={false}
-        />
+        <div className="mt-5 sm:mt-6 lg:mt-10">
+          <Courses
+            variant="related"
+            title="دوره‌های مرتبط"
+            showSubtitle={false}
+            showViewAll={false}
+          />
+        </div>
       </main>
+
       <BackToTop />
       <Footer />
     </div>

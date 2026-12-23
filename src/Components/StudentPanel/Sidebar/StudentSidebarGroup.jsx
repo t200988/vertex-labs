@@ -1,132 +1,131 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { ChevronDown, MessageCircle, Heart } from "lucide-react";
 
-const StudentSidebarGroup = () => {
+const StudentSidebarGroup = ({ onNavigate }) => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
-  const location = useLocation();
-  const pathname = location.pathname;
+  const isCommentsRoute = [
+    "/student/my-courses-comments",
+    "/student/my-news-comments",
+  ].includes(pathname);
 
-  const isCommentsRoute =
-    pathname === "/student/my-courses-comments" ||
-    pathname === "/student/my-news-comments";
-
-  const isFavoritesRoute =
-    pathname === "/student/favorite-courses" ||
-    pathname === "/student/favorite-news";
+  const isFavoritesRoute = [
+    "/student/favorite-courses",
+    "/student/favorite-news",
+  ].includes(pathname);
 
   const subLinkClass = ({ isActive }) =>
-    `flex items-center gap-3 text-sm transition-colors ${
-      isActive ? "font-bold text-[#008C78]" : "font-normal text-gray-400"
+    `group/link relative flex items-center gap-2.5 text-[11px] transition-all duration-300 lg:gap-3 lg:text-sm ${
+      isActive
+        ? "translate-x-[-2px] font-bold text-[#008C78]"
+        : "font-normal text-gray-400 hover:translate-x-[-2px] hover:text-[#008C78]"
     }`;
+
+  const handleGroupClick = (isActive, target) => {
+    navigate(isActive ? "/student" : target);
+    onNavigate?.();
+  };
+
+  const renderGroup = ({ title, Icon, isActive, firstRoute, links }) => (
+    <div className="group/section">
+      <button
+        type="button"
+        aria-expanded={isActive}
+        onClick={() => handleGroupClick(isActive, firstRoute)}
+        className="mt-2 flex w-full items-center gap-3 rounded-xl py-2 text-right transition-all duration-300 hover:translate-x-[-2px] lg:mt-5 lg:py-0"
+      >
+        <Icon
+          size={22}
+          className={`shrink-0 transition-all duration-300 lg:h-[26px] lg:w-[26px] ${
+            isActive
+              ? "fill-[#008C78] text-white"
+              : "fill-[#707070] text-white group-hover/section:scale-105 dark:fill-gray-400"
+          }`}
+        />
+
+        <span
+          className={`flex-1 text-right text-[12px] transition-colors duration-300 lg:text-subtitle ${
+            isActive
+              ? "font-bold text-black dark:text-white"
+              : "font-normal text-[#848484] group-hover/section:text-black dark:text-gray-400 dark:group-hover/section:text-white"
+          }`}
+        >
+          {title}
+        </span>
+
+        <ChevronDown
+          size={17}
+          className={`shrink-0 text-gray-400 transition-transform duration-300 lg:h-5 lg:w-5 ${
+            isActive ? "rotate-180 text-[#008C78]" : "rotate-0"
+          }`}
+        />
+      </button>
+
+      <div
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ${
+          isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div
+            className={`mt-1 flex flex-col gap-3 pr-8 transition-all duration-300 lg:pr-10 ${
+              isActive ? "translate-y-0" : "-translate-y-2 pointer-events-none"
+            }`}
+          >
+            {links.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                onClick={() => onNavigate?.()}
+                className={subLinkClass}
+              >
+                {({ isActive: active }) => (
+                  <>
+                    <span
+                      className={`h-3 w-3 shrink-0 rounded-full border transition-all duration-300 lg:h-4 lg:w-4 ${
+                        active
+                          ? "scale-90 border-[#008C78] bg-[#008C78]/10"
+                          : "border-current group-hover/link:border-[#008C78]"
+                      }`}
+                    />
+                    <span>{link.title}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div dir="rtl" className="w-full">
-      {/* دیدگاه‌های من */}
-      <div>
-        <button
-          type="button"
-          onClick={() => {
-            navigate(
-              isCommentsRoute ? "/student" : "/student/my-courses-comments",
-            );
-          }}
-          className="mt-5 flex w-full items-center gap-3"
-        >
-          <MessageCircle
-            size={26}
-            className={
-              isCommentsRoute
-                ? "fill-[#008C78] text-white"
-                : "fill-[#707070] text-white"
-            }
-          />
+      {renderGroup({
+        title: "دیدگاه‌های من",
+        Icon: MessageCircle,
+        isActive: isCommentsRoute,
+        firstRoute: "/student/my-courses-comments",
+        links: [
+          {
+            title: "دیدگاه‌های من در دوره‌ها",
+            to: "/student/my-courses-comments",
+          },
+          { title: "دیدگاه‌های من در اخبار", to: "/student/my-news-comments" },
+        ],
+      })}
 
-          <span
-            className={`text-subtitle ${
-              isCommentsRoute
-                ? "font-bold text-black"
-                : "font-normal text-[#848484]"
-            }`}
-          >
-            دیدگاه‌های من
-          </span>
-
-          <ChevronDown
-            size={20}
-            className={`transition-transform duration-300 ${
-              isCommentsRoute ? "rotate-180" : ""
-            }`}
-          />
-        </button>
-
-        {isCommentsRoute && (
-          <div className="mt-2 flex flex-col gap-3 pr-10">
-            <NavLink to="/student/my-courses-comments" className={subLinkClass}>
-              <span className="h-4 w-4 rounded-full border border-current" />
-              دیدگاه‌های من در دوره‌ها
-            </NavLink>
-
-            <NavLink to="/student/my-news-comments" className={subLinkClass}>
-              <span className="h-4 w-4 rounded-full border border-current" />
-              دیدگاه‌های من در اخبار
-            </NavLink>
-          </div>
-        )}
-      </div>
-
-      {/* علاقه‌مندی‌های من */}
-      <div>
-        <button
-          type="button"
-          onClick={() => {
-            navigate(
-              isFavoritesRoute ? "/student" : "/student/favorite-courses",
-            );
-          }}
-          className="mt-5 flex w-full items-center gap-3"
-        >
-          <Heart
-            size={26}
-            className={
-              isFavoritesRoute
-                ? "fill-[#008C78] text-white"
-                : "fill-[#707070] text-white"
-            }
-          />
-
-          <span
-            className={`text-smalSubtitle ${
-              isFavoritesRoute
-                ? "font-bold text-black"
-                : "font-normal text-[#848484]"
-            }`}
-          >
-            علاقه‌مندی‌های من
-          </span>
-
-          <ChevronDown
-            size={20}
-            className={`transition-transform duration-300 ${
-              isFavoritesRoute ? "rotate-180" : ""
-            }`}
-          />
-        </button>
-
-        {isFavoritesRoute && (
-          <div className="mt-2 flex flex-col gap-3 pr-10">
-            <NavLink to="/student/favorite-courses" className={subLinkClass}>
-              <span className="h-4 w-4 rounded-full border border-current" />
-              دوره‌های مورد علاقه من
-            </NavLink>
-
-            <NavLink to="/student/favorite-news" className={subLinkClass}>
-              <span className="h-4 w-4 rounded-full border border-current" />
-              اخبار مورد علاقه من
-            </NavLink>
-          </div>
-        )}
-      </div>
+      {renderGroup({
+        title: "علاقه‌مندی‌های من",
+        Icon: Heart,
+        isActive: isFavoritesRoute,
+        firstRoute: "/student/favorite-courses",
+        links: [
+          { title: "دوره‌های مورد علاقه من", to: "/student/favorite-courses" },
+          { title: "اخبار مورد علاقه من", to: "/student/favorite-news" },
+        ],
+      })}
     </div>
   );
 };

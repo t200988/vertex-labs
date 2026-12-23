@@ -18,8 +18,10 @@ const resetPasswordSchema = Yup.object({
     .required("تکرار رمز عبور الزامی است.")
     .oneOf([Yup.ref("password")], "رمزهای عبور یکسان نیستند."),
 });
+
 const ResetStep2 = () => {
   const navigate = useNavigate();
+
   const formik = useFormik({
     initialValues: {
       password: "",
@@ -34,25 +36,47 @@ const ResetStep2 = () => {
 
   return (
     <AuthLayout image={reset2Image}>
-      <div dir="rtl" className="w-full max-w-100">
+      <div dir="rtl" className="mx-auto w-full max-w-[400px]">
+        {/* بازگشت */}
         <button
           type="button"
           onClick={() => navigate("/reset-password")}
-          className="mb-10 flex items-center gap-2 text-sm font-bold text-[#006B85]"
+          className="
+            mb-6 flex items-center gap-2
+            text-xs font-bold text-[#006B85]
+            transition-colors hover:text-[#009E89]
+            sm:mb-8 sm:text-sm
+            dark:text-[#24C6AE]
+          "
         >
           <span>←</span>
           بازگشت
         </button>
 
-        <h1 className="text-center text-2xl font-bold text-[#009E89]">
+        {/* عنوان */}
+        <h1
+          className="
+          text-center text-xl font-extrabold
+          text-[#009E89] sm:text-2xl
+        "
+        >
           فراموشی رمز عبور
         </h1>
 
-        <p className="mt-3 text-center text-sm text-[#353535]">
+        <p
+          className="
+          mt-2 text-center text-xs
+          leading-6 text-[#353535]
+          sm:mt-3 sm:text-sm
+          dark:text-gray-300
+        "
+        >
           رمز عبور جدید برای خود تعیین کنید
         </p>
+
         <form onSubmit={formik.handleSubmit}>
-          <div className="mt-8">
+          {/* رمز عبور جدید */}
+          <div className="mt-6 sm:mt-8">
             <FormInput
               placeholder="رمز عبور جدید"
               name="password"
@@ -71,20 +95,23 @@ const ResetStep2 = () => {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
+                  aria-hidden="true"
                 >
                   <rect x="3" y="10" width="18" height="11" rx="2" />
                   <path d="M7 10V7a5 5 0 0 1 10 0v3" />
                 </svg>
               }
             />
+
             {formik.touched.password && formik.errors.password && (
-              <p className="mt-2 text-xs text-red-500">
+              <p className="mt-1.5 text-xs text-red-500 sm:mt-2">
                 {formik.errors.password}
               </p>
             )}
           </div>
 
-          <div className="mt-8">
+          {/* تکرار رمز عبور */}
+          <div className="mt-5 sm:mt-6">
             <FormInput
               placeholder="تکرار رمز عبور"
               name="confirmPassword"
@@ -103,21 +130,26 @@ const ResetStep2 = () => {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
+                  aria-hidden="true"
                 >
                   <rect x="3" y="10" width="18" height="11" rx="2" />
                   <path d="M7 10V7a5 5 0 0 1 10 0v3" />
                 </svg>
               }
             />
+
             {formik.touched.confirmPassword &&
               formik.errors.confirmPassword && (
-                <p className="mt-2 text-xs text-red-500">
+                <p className="mt-1.5 text-xs text-red-500 sm:mt-2">
                   {formik.errors.confirmPassword}
                 </p>
               )}
           </div>
 
-          <AuthButton type="submit">ثبت رمز عبور جدید</AuthButton>
+          {/* ثبت رمز عبور */}
+          <div className="mt-5 sm:mt-6">
+            <AuthButton type="submit">ثبت رمز عبور جدید</AuthButton>
+          </div>
         </form>
       </div>
     </AuthLayout>

@@ -1,4 +1,18 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  Volume2,
+  Gauge,
+  ChevronDown,
+  Check,
+  GraduationCap,
+  Smile,
+  Zap,
+  Moon,
+  Play,
+  Pause,
+  Square,
+} from "lucide-react";
 import { generateSpeech } from "../../geminiTTS";
 
 const TextToSpeech = ({ text }) => {
@@ -9,12 +23,47 @@ const TextToSpeech = ({ text }) => {
   const [isPaused, setIsPaused] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [rate, setRate] = useState(1);
-  const [tone, setTone] = useState(
-  "با لحنی رسمی، آموزشی و واضح صحبت کن."
-);
+  const [tone, setTone] = useState("با لحنی رسمی، آموزشی و واضح صحبت کن.");
   const [error, setError] = useState("");
+  const [openMenu, setOpenMenu] = useState(null);
 
-  // توقف و پاک‌سازی صدای قبلی هنگام تغییر متن
+  const tones = [
+    {
+      label: "آموزشی و رسمی",
+      description: "واضح و حرفه‌ای",
+      value: "با لحنی رسمی، آموزشی و واضح صحبت کن.",
+      icon: GraduationCap,
+    },
+    {
+      label: "دوستانه و صمیمی",
+      description: "طبیعی و راحت",
+      value: "با لحنی دوستانه، صمیمی و طبیعی صحبت کن.",
+      icon: Smile,
+    },
+    {
+      label: "پرانرژی",
+      description: "باانگیزه و جذاب",
+      value: "با لحنی پرانرژی، باانگیزه و جذاب صحبت کن.",
+      icon: Zap,
+    },
+    {
+      label: "آرام و شمرده",
+      description: "ملایم و آهسته",
+      value: "با لحنی آرام، شمرده و ملایم صحبت کن.",
+      icon: Moon,
+    },
+  ];
+
+  const rates = [
+    { label: "۰.۷۵×", description: "آهسته", value: 0.75 },
+    { label: "۱×", description: "عادی", value: 1 },
+    { label: "۱.۲۵×", description: "کمی سریع‌تر", value: 1.25 },
+    { label: "۱.۵×", description: "سریع", value: 1.5 },
+  ];
+
+  const selectedTone = tones.find((item) => item.value === tone);
+  const selectedRate = rates.find((item) => item.value === rate);
+
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -31,9 +80,7 @@ const TextToSpeech = ({ text }) => {
     setError("");
 
     return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
+      if (audioRef.current) audioRef.current.pause();
 
       if (audioUrlRef.current) {
         URL.revokeObjectURL(audioUrlRef.current);
@@ -42,14 +89,12 @@ const TextToSpeech = ({ text }) => {
     };
   }, [text]);
 
-  // شروع خواندن
   const handlePlay = async () => {
     if (!text?.trim() || isLoading) return;
 
     try {
       setError("");
 
-      // اگر صدا قبلاً تولید شده، دوباره از همان استفاده کن
       if (audioUrlRef.current) {
         audioRef.current.currentTime = 0;
         audioRef.current.playbackRate = rate;
@@ -77,12 +122,10 @@ const TextToSpeech = ({ text }) => {
     }
   };
 
-  // مکث
   const handlePause = () => {
     audioRef.current?.pause();
   };
 
-  // ادامه
   const handleResume = async () => {
     try {
       await audioRef.current?.play();
@@ -91,7 +134,6 @@ const TextToSpeech = ({ text }) => {
     }
   };
 
-  // توقف
   const handleStop = () => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -102,122 +144,306 @@ const TextToSpeech = ({ text }) => {
     setIsPaused(false);
   };
 
-  // تغییر سرعت پخش
-  const handleRateChange = (e) => {
-    const newRate = Number(e.target.value);
+  const handleRateChange = (newRate) => {
     setRate(newRate);
 
     if (audioRef.current) {
       audioRef.current.playbackRate = newRate;
     }
+
+    setOpenMenu(null);
   };
 
-return (
-  <div className="flex flex-wrap items-center gap-2.5" dir="rtl">
-    <audio
-      ref={audioRef}
-      onPlay={() => {
-        setIsPlaying(true);
-        setIsPaused(false);
-      }}
-      onPause={() => {
-        setIsPaused(true);
-      }}
-      onEnded={() => {
-        setIsPlaying(false);
-        setIsPaused(false);
-      }}
-    />
+  const handleToneChange = (newTone) => {
+    setTone(newTone);
+    setError("");
 
-    {!isPlaying ? (
-      <button
-        onClick={handlePlay}
-        disabled={isLoading}
-        className="flex items-center gap-2 rounded-xl bg-[#008C78] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#007565] disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isLoading ? (
-          <>
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-            در حال تولید صدا...
-          </>
-        ) : (
-          <>
-            <span>▶</span>
-            خواندن متن
-          </>
-        )}
-      </button>
-    ) : (
-      <>
-        {isPaused ? (
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.removeAttribute("src");
+    }
+
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = "";
+    }
+
+    setIsPlaying(false);
+    setIsPaused(false);
+    setOpenMenu(null);
+  };
+
+  const menuVariants = {
+    hidden: { opacity: 0, y: 8, scale: 0.96 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: { duration: 0.18, staggerChildren: 0.035 },
+    },
+    exit: {
+      opacity: 0,
+      y: 6,
+      scale: 0.97,
+      transition: { duration: 0.13 },
+    },
+  };
+
+  const optionVariants = {
+    hidden: { opacity: 0, y: 5 },
+    visible: { opacity: 1, y: 0 },
+  };
+
+  const buttonClass =
+    "flex items-center justify-center gap-2 rounded-xl bg-[#008C78] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#007565] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
+
+  const menuButtonClass = (menu) =>
+    `group flex w-full min-w-0 items-center gap-2 rounded-xl border bg-white px-2.5 py-2.5 text-sm transition-all duration-200 sm:min-w-[155px] sm:px-3 ${
+      openMenu === menu
+        ? "border-[#008C78] shadow-[0_0_0_3px_rgba(0,140,120,0.09)]"
+        : "border-[#DCEDE7] hover:border-[#008C78]/50"
+    }`;
+
+  return (
+    <div
+      className="flex w-full flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5"
+      dir="rtl"
+    >
+      <audio
+        ref={audioRef}
+        onPlay={() => {
+          setIsPlaying(true);
+          setIsPaused(false);
+        }}
+        onPause={() => setIsPaused(true)}
+        onEnded={() => {
+          setIsPlaying(false);
+          setIsPaused(false);
+        }}
+      />
+
+      <div className="flex w-full gap-2 sm:w-auto">
+        {!isPlaying ? (
           <button
-            onClick={handleResume}
-            className="rounded-xl bg-[#008C78] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#007565]"
+            onClick={handlePlay}
+            disabled={isLoading}
+            className={`${buttonClass} min-h-11 flex-1 sm:flex-none`}
           >
-            ▶ ادامه
+            {isLoading ? (
+              <>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                <span>در حال تولید صدا...</span>
+              </>
+            ) : (
+              <>
+                <Play size={16} fill="currentColor" />
+                خواندن متن
+              </>
+            )}
           </button>
         ) : (
-          <button
-            onClick={handlePause}
-            className="rounded-xl bg-[#008C78] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#007565]"
-          >
-            ⏸ مکث
-          </button>
+          <>
+            {isPaused ? (
+              <button
+                onClick={handleResume}
+                className={`${buttonClass} min-h-11 flex-1 sm:flex-none`}
+              >
+                <Play size={16} fill="currentColor" />
+                ادامه
+              </button>
+            ) : (
+              <button
+                onClick={handlePause}
+                className={`${buttonClass} min-h-11 flex-1 sm:flex-none`}
+              >
+                <Pause size={16} fill="currentColor" />
+                مکث
+              </button>
+            )}
+
+            <button
+              onClick={handleStop}
+              className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-100 active:scale-[0.98] sm:flex-none"
+            >
+              <Square size={14} fill="currentColor" />
+              توقف
+            </button>
+          </>
         )}
+      </div>
 
-        <button
-          onClick={handleStop}
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-100"
-        >
-          ⏹ توقف
-        </button>
-      </>
-    )}
+      <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+        <div className="relative min-w-0">
+          <button
+            type="button"
+            onClick={() => setOpenMenu(openMenu === "tone" ? null : "tone")}
+            className={menuButtonClass("tone")}
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E8F5F1] text-[#008C78]">
+              <Volume2 size={17} />
+            </span>
 
-    <select
-      value={tone}
-      onChange={(e) => {
-        setTone(e.target.value);
-        setError("");
+            <span className="flex min-w-0 flex-1 flex-col items-start">
+              <span className="text-[9px] text-gray-400 sm:text-[10px]">
+                لحن صدا
+              </span>
+              <span className="w-full truncate text-[11px] font-semibold text-[#333] sm:text-sm">
+                {selectedTone?.label}
+              </span>
+            </span>
 
-        if (audioRef.current) {
-          audioRef.current.pause();
-          audioRef.current.removeAttribute("src");
-        }
+            <motion.span
+              animate={{ rotate: openMenu === "tone" ? 180 : 0 }}
+              transition={{ duration: 0.2 }}
+              className="shrink-0"
+            >
+              <ChevronDown size={15} className="text-gray-400" />
+            </motion.span>
+          </button>
 
-        if (audioUrlRef.current) {
-          URL.revokeObjectURL(audioUrlRef.current);
-          audioUrlRef.current = "";
-        }
+          <AnimatePresence>
+            {openMenu === "tone" && (
+              <motion.div
+                variants={menuVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="absolute right-0 top-full z-50 mt-2 w-[min(230px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-[#E4EEE9] bg-white p-2 shadow-[0_12px_35px_rgba(0,50,40,0.13)]"
+              >
+                <div className="px-3 pb-2 pt-1 text-[11px] font-semibold text-gray-400">
+                  انتخاب لحن گوینده
+                </div>
 
-        setIsPlaying(false);
-        setIsPaused(false);
-      }}
-      className="cursor-pointer rounded-xl border border-[#DCEDE7] bg-white px-3 py-2.5 text-sm text-[#444] outline-none transition focus:border-[#008C78] focus:ring-2 focus:ring-[#008C78]/10"
-    >
-      <option value="با لحنی رسمی، آموزشی و واضح صحبت کن.">آموزشی و رسمی</option>
-      <option value="با لحنی دوستانه، صمیمی و طبیعی صحبت کن.">دوستانه و صمیمی</option>
-      <option value="با لحنی پرانرژی، باانگیزه و جذاب صحبت کن.">پرانرژی</option>
-      <option value="با لحنی آرام، شمرده و ملایم صحبت کن.">آرام و شمرده</option>
-    </select>
+                {tones.map((item) => {
+                  const Icon = item.icon;
+                  const active = tone === item.value;
 
-    <select
-      value={rate}
-      onChange={handleRateChange}
-      className="cursor-pointer rounded-xl border border-[#DCEDE7] bg-white px-3 py-2.5 text-sm text-[#444] outline-none transition focus:border-[#008C78] focus:ring-2 focus:ring-[#008C78]/10"
-    >
-      <option value="0.75">سرعت ۰.۷۵×</option>
-      <option value="1">سرعت عادی</option>
-      <option value="1.25">سرعت ۱.۲۵×</option>
-      <option value="1.5">سرعت ۱.۵×</option>
-    </select>
+                  return (
+                    <motion.button
+                      key={item.value}
+                      variants={optionVariants}
+                      type="button"
+                      onClick={() => handleToneChange(item.value)}
+                      className={`flex w-full items-center gap-3 rounded-xl p-2.5 text-right transition-all ${
+                        active ? "bg-[#EAF6F2]" : "hover:bg-gray-50"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                          active
+                            ? "bg-[#008C78] text-white shadow-sm"
+                            : "bg-gray-100 text-gray-500"
+                        }`}
+                      >
+                        <Icon size={17} />
+                      </span>
 
-    {error && (
-      <p className="w-full rounded-xl bg-red-50 px-3 py-2 text-xs text-red-600">
-        {error}
-      </p>
-    )}
-  </div>
-);};
+                      <span className="flex flex-1 flex-col items-start">
+                        <span
+                          className={`text-xs font-bold ${
+                            active ? "text-[#008C78]" : "text-gray-700"
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                        <span className="mt-1 text-[10px] text-gray-400">
+                          {item.description}
+                        </span>
+                      </span>
+
+                      {active && <Check size={16} className="text-[#008C78]" />}
+                    </motion.button>
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="relative min-w-0">
+          <button
+            type="button"
+            onClick={() => setOpenMenu(openMenu === "rate" ? null : "rate")}
+            className={menuButtonClass("rate")}
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E8F5F1] text-[#008C78]">
+              <Gauge size={17} />
+            </span>
+
+            <span className="flex min-w-0 flex-1 flex-col items-start">
+              <span className="text-[9px] text-gray-400 sm:text-[10px]">
+                سرعت پخش
+              </span>
+              <span className="text-[11px] font-semibold text-[#333] sm:text-sm">
+                {selectedRate?.label}
+              </span>
+            </span>
+
+            <motion.span
+              animate={{ rotate: openMenu === "rate" ? 180 : 0 }}
+              transition={{ duration: 0.2 }}
+              className="shrink-0"
+            >
+              <ChevronDown size={15} className="text-gray-400" />
+            </motion.span>
+          </button>
+
+          <AnimatePresence>
+            {openMenu === "rate" && (
+              <motion.div
+                variants={menuVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="absolute left-0 top-full z-50 mt-2 w-[190px] overflow-hidden rounded-2xl border border-[#E4EEE9] bg-white p-2 shadow-[0_12px_35px_rgba(0,50,40,0.13)] sm:right-0 sm:left-auto"
+              >
+                <div className="px-3 pb-2 pt-1 text-[11px] font-semibold text-gray-400">
+                  تنظیم سرعت خواندن
+                </div>
+
+                {rates.map((item) => {
+                  const active = rate === item.value;
+
+                  return (
+                    <motion.button
+                      key={item.value}
+                      variants={optionVariants}
+                      type="button"
+                      onClick={() => handleRateChange(item.value)}
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 transition-all ${
+                        active ? "bg-[#EAF6F2]" : "hover:bg-gray-50"
+                      }`}
+                    >
+                      <span className="flex flex-col items-start">
+                        <span
+                          className={`text-sm font-bold ${
+                            active ? "text-[#008C78]" : "text-gray-700"
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                        <span className="mt-0.5 text-[10px] text-gray-400">
+                          {item.description}
+                        </span>
+                      </span>
+
+                      {active && <Check size={16} className="text-[#008C78]" />}
+                    </motion.button>
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {error && (
+        <p className="w-full rounded-xl bg-red-50 px-3 py-2 text-[11px] leading-6 text-red-600 sm:text-xs">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+};
 
 export default TextToSpeech;

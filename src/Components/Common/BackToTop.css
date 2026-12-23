@@ -1,0 +1,160 @@
+
+.back-to-top {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+
+  width: 58px;
+  height: 58px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid rgba(0, 140, 120, 0.35);
+  border-radius: 50%;
+
+  background: #008c78;
+  color: white;
+
+  cursor: pointer;
+  overflow: hidden;
+  z-index: 999;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transform: translateY(20px) scale(0.9);
+
+  transition:
+    width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-radius 0.35s ease,
+    transform 0.35s ease,
+    opacity 0.3s ease,
+    visibility 0.3s ease,
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.back-to-top-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.back-to-top:hover {
+  width: 145px;
+  border-radius: 50px;
+  background: #007765;
+  box-shadow: 0 8px 25px rgba(0, 140, 120, 0.25);
+}
+
+.back-to-top:active {
+  transform: scale(0.92);
+}
+
+/* Progress Circle */
+
+.back-to-top-progress {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.back-to-top-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 2;
+}
+
+.back-to-top-progress-circle {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+
+  transition: stroke-dashoffset 0.15s linear;
+}
+
+/* Arrow */
+
+.back-to-top-icon {
+  position: absolute;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: white;
+
+  transition:
+    transform 0.3s ease,
+    opacity 0.25s ease;
+}
+
+.back-to-top:hover .back-to-top-icon {
+  transform: translateY(-45px);
+  opacity: 0;
+}
+
+/* Text */
+
+.back-to-top-text {
+  position: absolute;
+
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+
+  opacity: 0;
+  transform: scale(0.7);
+
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s ease;
+}
+
+.back-to-top:hover .back-to-top-text {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Dark Mode */
+
+.dark .back-to-top {
+  background: #008c78;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.dark .back-to-top:hover {
+  background: #00a58d;
+}
+
+/* Responsive */
+
+@media (max-width: 640px) {
+  .back-to-top {
+    bottom: 20px;
+    right: 16px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .back-to-top:hover {
+    width: 130px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top,
+  .back-to-top * {
+    transition-duration: 0.01ms !important;
+  }
+}

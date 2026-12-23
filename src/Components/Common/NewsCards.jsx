@@ -15,59 +15,53 @@ const NewsSkeleton = ({ view }) => {
       dir="rtl"
       className={
         view === "grid"
-          ? "mt-8 grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          ? "mt-8 grid w-full min-w-0 grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
           : "mt-8 grid w-full grid-cols-1 gap-5"
       }
     >
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
-          className={`relative w-full min-w-0 overflow-hidden rounded-[24px] bg-white shadow-sm ${
+          className={`relative w-full min-w-0 overflow-hidden rounded-xl bg-white shadow-sm sm:rounded-[24px] ${
             view === "grid"
-              ? "h-[443px]"
+              ? "h-[250px] sm:h-[443px]"
               : "min-h-[220px] flex flex-col gap-4 p-3 sm:flex-row"
           }`}
         >
-          {/* Image */}
           <div
             className={`skeleton-shimmer shrink-0 ${
               view === "grid"
-                ? "h-[222px] w-full"
+                ? "h-[90px] w-full sm:h-[222px]"
                 : "h-52 w-full rounded-xl sm:h-[180px] sm:w-1/3 lg:w-1/4"
             }`}
           />
 
-          {/* Heart Skeleton */}
-          <div className="skeleton-shimmer absolute right-4 top-4 z-10 h-11 w-11 rounded-full" />
+          <div className="skeleton-shimmer absolute right-1.5 top-1.5 z-10 h-7 w-7 rounded-full sm:right-4 sm:top-4 sm:h-11 sm:w-11" />
 
-          {/* Content */}
           <div
-            className={`flex flex-1 flex-col gap-4 ${
+            className={`flex min-w-0 flex-1 flex-col gap-2 sm:gap-4 ${
               view === "grid"
-                ? "-mt-8 rounded-t-[28px] bg-white px-4 pb-4 pt-7"
+                ? "-mt-3 rounded-t-xl bg-white px-2 pb-2 pt-3 sm:-mt-8 sm:rounded-t-[28px] sm:px-4 sm:pb-4 sm:pt-7"
                 : "py-2"
             }`}
           >
-            {/* Title */}
-            <div className="skeleton-shimmer h-5 w-3/4 rounded-full" />
+            <div className="skeleton-shimmer h-3 w-3/4 rounded-full sm:h-5" />
 
-            {/* Subtitle */}
             <div className="flex flex-col gap-2">
-              <div className="skeleton-shimmer h-3 w-full rounded-full" />
-              <div className="skeleton-shimmer h-3 w-5/6 rounded-full" />
-              <div className="skeleton-shimmer h-3 w-2/3 rounded-full" />
+              <div className="skeleton-shimmer h-2 w-full rounded-full sm:h-3" />
+              <div className="skeleton-shimmer h-2 w-5/6 rounded-full sm:h-3" />
+              <div className="skeleton-shimmer hidden h-3 w-2/3 rounded-full sm:block" />
             </div>
 
-            {/* Details */}
-            <div className="mt-auto flex items-end justify-between pt-4">
-              <div className="flex flex-col gap-4">
-                <div className="skeleton-shimmer h-4 w-20 rounded-full" />
-                <div className="skeleton-shimmer h-4 w-24 rounded-full" />
+            <div className="mt-auto flex items-end justify-between pt-2 sm:pt-4">
+              <div className="flex flex-col gap-3 sm:gap-4">
+                <div className="skeleton-shimmer h-3 w-10 rounded-full sm:h-4 sm:w-20" />
+                <div className="skeleton-shimmer h-3 w-12 rounded-full sm:h-4 sm:w-24" />
               </div>
 
-              <div className="flex flex-col gap-4">
-                <div className="skeleton-shimmer h-4 w-12 rounded-full" />
-                <div className="skeleton-shimmer h-4 w-12 rounded-full" />
+              <div className="flex flex-col gap-3 sm:gap-4">
+                <div className="skeleton-shimmer h-3 w-7 rounded-full sm:h-4 sm:w-12" />
+                <div className="skeleton-shimmer h-3 w-7 rounded-full sm:h-4 sm:w-12" />
               </div>
             </div>
           </div>
@@ -97,6 +91,7 @@ const NewsError = ({ onRetry, isFetching }) => {
     </section>
   );
 };
+
 const NewsCards = ({
   view = "grid",
   search = "",
@@ -106,17 +101,14 @@ const NewsCards = ({
   rowsPerPage = 6,
   currentPage = 1,
 }) => {
-  // دریافت اخبار از API
   const { data, isPending, isError, refetch, isFetching } = useQuery({
     queryKey: ["news"],
     queryFn: getNews,
     staleTime: 60000,
   });
 
-  // استخراج آرایه اخبار
   const news = data?.news ?? [];
 
-  // فیلتر جستجو و دسته‌بندی
   const filteredNews = news.filter((item) => {
     const matchesSearch = (item.title ?? "")
       .toLowerCase()
@@ -129,7 +121,6 @@ const NewsCards = ({
     return matchesSearch && matchesCategory;
   });
 
-  // مرتب‌سازی بر اساس تاریخ
   const sortedNews = [...filteredNews].sort((a, b) => {
     const dateA = new Date(a.insertDate).getTime() || 0;
     const dateB = new Date(b.insertDate).getTime() || 0;
@@ -137,15 +128,12 @@ const NewsCards = ({
     return sortBy === "newest" ? dateB - dateA : dateA - dateB;
   });
 
-  // تعداد کل نتایج پس از فیلتر
   const resultsCount = sortedNews.length;
 
-  // ارسال تعداد نتایج به Header و Pagination
   useEffect(() => {
     onResultsChange?.(resultsCount);
   }, [resultsCount, onResultsChange]);
 
-  // صفحه‌بندی اخبار
   const startIndex = (currentPage - 1) * rowsPerPage;
 
   const visibleNews = sortedNews.slice(startIndex, startIndex + rowsPerPage);
@@ -159,15 +147,18 @@ const NewsCards = ({
   }
 
   return (
-    <section dir="ltr" className="w-full px-0 py-8">
-      {/* نمایش کارتی */}
+    <section dir="ltr" className="w-full min-w-0 px-0 py-8">
       {view === "grid" && (
         <div
           dir="rtl"
-          className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid w-full min-w-0 grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
         >
           {visibleNews.map((news) => (
-            <Link key={news.id} to={`/newsdetail/${news.id}`} className="block">
+            <Link
+              key={news.id}
+              to={`/newsdetail/${news.id}`}
+              className="block min-w-0"
+            >
               <NewsCard
                 newsId={news.id}
                 image={news1}
@@ -187,7 +178,6 @@ const NewsCards = ({
         </div>
       )}
 
-      {/* نمایش لیستی */}
       {view === "list" && (
         <div className="grid w-full grid-cols-1 gap-5">
           {visibleNews.map((news) => (
@@ -205,7 +195,6 @@ const NewsCards = ({
         </div>
       )}
 
-      {/* وقتی خبری پیدا نشد */}
       {resultsCount === 0 && (
         <p className="py-10 text-center text-gray-500" dir="rtl">
           خبری با این مشخصات پیدا نشد.

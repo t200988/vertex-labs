@@ -37,9 +37,11 @@ const Loading = () => {
             ease: "easeInOut",
           }}
         >
-         لطفا صبر کنید
+        لس هاده
         </motion.h2>
-
+        <p className="mt-2 text-xs font-medium tracking-[3px] text-gray-400">
+          لطفا صبر کنید
+        </p>
         <p className="mt-2 text-xs font-medium tracking-[3px] text-gray-400">
           PLEASE WAIT
         </p>

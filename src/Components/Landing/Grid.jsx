@@ -7,74 +7,90 @@ import { getNews } from "../../Api/news";
 import HeartButton from "../Common/HeartButton";
 import { Link } from "react-router-dom";
 import AppButton from "../Common/AppButton";
+import { motion } from "motion/react";
 
 import { useMyFavoriteNews } from "../../hooks/Dashboard/useMyFavoriteNews";
 import { useAddFavoriteNews } from "../../hooks/Dashboard/useAddFavoriteNews";
 import { useDeleteFavoriteNews } from "../../hooks/Dashboard/useDeleteFavoriteNews";
 
-const NewsError = ({ onRetry, isFetching }) => {
-  return (
-    <section
-      dir="rtl"
-      className="mt-15 flex flex-col items-center gap-3 py-10 text-center"
-    >
-      <h3 className="text-lg font-bold text-red-500">
-        دریافت اخبار با مشکل مواجه شد!
-      </h3>
+const MotionLink = motion(Link);
 
-      <p className="text-sm text-gray-500">
-        لطفاً اتصال اینترنت خود را بررسی کنید.
-      </p>
-
-      <AppButton onClick={onRetry} disabled={isFetching}>
-        {isFetching ? "در حال تلاش..." : "تلاش مجدد"}
-      </AppButton>
-    </section>
-  );
+const cardVariants = {
+  hidden: {
+    opacity: 0,
+    y: 35,
+    scale: 0.97,
+    filter: "blur(7px)",
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: {
+      duration: 0.7,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
 };
-const NewsSkeleton = () => {
-  return (
-    <section className="mt-20 w-full px-5 py-12" dir="rtl">
-      <div className="mx-auto max-w-325">
-        {/* عنوان و توضیحات */}
-        <div className="mb-10 text-center">
-          <h1 className="mb-3 text-heading font-bold text-[#008C78] md:text-3xl">
-            اخبار و مقالات
-          </h1>
 
-          <h2 className="text-title text-[#353535] md:text-base">
-            با تازه‌ترین اخبار و مقالات برنامه‌نویسی به‌روز بمانید
-          </h2>
-        </div>
+const headingVariants = {
+  hidden: {
+    opacity: 0,
+    y: 20,
+    filter: "blur(6px)",
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: {
+      duration: 0.8,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
 
-        {/* کارت‌های اسکلتون */}
-        <div dir="ltr" className="grid grid-cols-1 gap-6 md:grid-cols-6">
-          {[1, 2, 3, 4, 5].map((item, index) => (
-            <div
-              key={item}
-              className={`relative h-87.5 overflow-hidden rounded-3xl skeleton-shimmer ${
-                index === 0 ? "md:col-span-4" : "md:col-span-2"
-              }`}
-            >
-              <div className="absolute inset-x-5 bottom-5 flex flex-col gap-3">
-                <div className="h-5 w-20 rounded-full bg-white/30" />
-                <div className="h-6 w-3/4 rounded-md bg-white/30" />
-                <div className="h-4 w-full rounded-md bg-white/20" />
-                <div className="h-4 w-2/3 rounded-md bg-white/20" />
-                <div className="mt-3 flex justify-between">
-                  <div className="h-4 w-12 rounded-md bg-white/30" />
-                  <div className="h-4 w-12 rounded-md bg-white/30" />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+const NewsError = ({ onRetry }) => (
+  <section
+    dir="rtl"
+    className="mt-15 flex flex-col items-center gap-3 px-4 py-10 text-center"
+  >
+    <h3 className="font-bold text-red-500">خطا در دریافت اخبار</h3>
+    <p className="text-sm text-gray-500">دریافت اخبار با مشکل مواجه شد.</p>
+    <AppButton onClick={onRetry}>تلاش مجدد</AppButton>
+  </section>
+);
+
+const NewsSkeleton = () => (
+  <section
+    dir="rtl"
+    className="mt-16 w-full overflow-hidden px-4 py-10 sm:px-5 sm:py-12"
+  >
+    <div className="mx-auto max-w-7xl">
+      <div className="mb-6 space-y-3 sm:mb-8">
+        <div className="mx-auto h-7 w-40 animate-pulse rounded-lg bg-gray-200 sm:w-56" />
+        <div className="mx-auto h-3 w-52 animate-pulse rounded-lg bg-gray-200 sm:w-72" />
       </div>
-    </section>
-  );
-};
+
+      <div dir="ltr" className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-6">
+        {Array.from({ length: 5 }).map((_, index) => (
+          <div
+            key={index}
+            className={`h-40 animate-pulse rounded-2xl bg-gray-200 sm:h-64 sm:rounded-3xl md:h-87.5 ${
+              index === 0
+                ? "col-span-2 md:col-span-4"
+                : "col-span-1 md:col-span-2"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
 const Grid = () => {
-  const { data, isLoading, isError, refetch, isFetching } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["news"],
     queryFn: getNews,
     staleTime: 60000,
@@ -82,140 +98,181 @@ const Grid = () => {
 
   const newsItems = data?.news?.slice(0, 5) ?? [];
 
-  const { data: favorites = [] } = useMyFavoriteNews();
+  const { data: favorites } = useMyFavoriteNews();
+  const { mutate: addFavorite, isPending: isAdding } = useAddFavoriteNews();
+  const { mutate: deleteFavorite, isPending: isDeleting } =
+    useDeleteFavoriteNews();
 
-  const addFavorite = useAddFavoriteNews();
-  const deleteFavorite = useDeleteFavoriteNews();
+  const isPending = isAdding || isDeleting;
 
-  const isPending = addFavorite.isPending || deleteFavorite.isPending;
+  const handleFavoriteClick = (event, news) => {
+    event.preventDefault();
+    event.stopPropagation();
 
-  const handleFavoriteClick = (e, newsId, favorite) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (isPending) return;
+    const favorite = favorites?.find(
+      (item) => item.newsId === news.id || item.id === news.id,
+    );
 
     if (favorite) {
-      deleteFavorite.mutate(favorite.id);
+      deleteFavorite(favorite.id);
     } else {
-      addFavorite.mutate(newsId);
+      addFavorite(news.id);
     }
   };
 
-  if (isLoading) {
-    return <NewsSkeleton />;
-  }
-  if (isError) {
-    return <NewsError onRetry={refetch} isFetching={isFetching} />;
-  }
+  if (isLoading) return <NewsSkeleton />;
+
+  if (isError) return <NewsError onRetry={refetch} />;
+
   if (!newsItems.length) {
     return (
       <section
-        className="mt-20 flex min-h-60 w-full flex-col items-center justify-center gap-3 px-5 text-center"
         dir="rtl"
+        className="mt-16 flex flex-col items-center gap-3 py-12 text-center"
       >
-        <h2 className="text-xl font-bold text-gray-700">
-          هنوز خبری منتشر نشده است!
-        </h2>
-
+        <h3 className="font-bold text-gray-700 dark:text-white">
+          خبری برای نمایش وجود ندارد
+        </h3>
         <p className="text-sm text-gray-500">
-          به‌زودی اخبار و مقالات جدیدی در این بخش قرار می‌گیرند.
+          اخبار جدید به‌زودی منتشر می‌شوند.
         </p>
       </section>
     );
   }
 
   return (
-    <section className="mt-20 w-full px-5 py-12" dir="rtl">
-      <div className="mx-auto max-w-325">
-        <div className="mb-10 text-center">
-          <h1 className="mb-3 text-heading font-bold text-[#008C78] md:text-3xl">
-            اخبار و مقالات
-          </h1>
-
-          <h2 className="text-title text-[#353535] md:text-base">
-            با تازه‌ترین اخبار و مقالات برنامه‌نویسی به‌روز بمانید
+    <section
+      dir="rtl"
+      className="news-section mt-16 w-full max-w-full overflow-x-clip px-3 py-8 sm:mt-20 sm:px-5 sm:py-12"
+    >
+      <div className="mx-auto max-w-7xl">
+        <motion.div
+          variants={headingVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.4 }}
+          className="mb-6 text-center sm:mb-10"
+        >
+          <h2 className="text-xl font-extrabold text-[#008C78] sm:text-heading">
+            تازه‌ترین اخبار
           </h2>
-        </div>
 
-        <div dir="ltr" className="grid grid-cols-1 gap-6 md:grid-cols-6">
+          <p className="mt-2 text-xs leading-6 text-gray-500 sm:text-title">
+            جدیدترین مطالب و اتفاقات دنیای برنامه‌نویسی
+          </p>
+        </motion.div>
+
+        <motion.div
+          dir="ltr"
+          variants={{
+            hidden: {},
+            visible: {
+              transition: {
+                staggerChildren: 0.12,
+                delayChildren: 0.08,
+              },
+            },
+          }}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.08 }}
+          className="grid min-w-0 grid-cols-2 gap-3 sm:gap-6 md:grid-cols-6"
+        >
           {newsItems.map((news, index) => {
-            const favorite = favorites.find((item) => item.newsId === news.id);
-
-            const isLiked = Boolean(favorite);
+            const favorite = favorites?.some(
+              (item) => item.newsId === news.id || item.id === news.id,
+            );
 
             return (
-              <Link
+              <MotionLink
                 key={news.id}
                 to={`/newsdetail/${news.id}`}
                 dir="rtl"
-                className={`group relative flex h-87.5 min-w-0 cursor-pointer
-                  flex-col overflow-hidden rounded-3xl
-                  transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl
-                  ${index === 0 ? "md:col-span-4" : "md:col-span-2"}`}
+                variants={cardVariants}
+                whileHover={{
+                  y: -7,
+                  transition: { duration: 0.3 },
+                }}
+                whileTap={{ scale: 0.985 }}
+                className={`news-card news-card-glare group relative flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl sm:rounded-3xl ${
+                  index === 0
+                    ? "news-card-featured col-span-2 h-52 sm:h-87.5 md:col-span-4"
+                    : "col-span-1 h-44 sm:h-64 md:col-span-2 md:h-87.5"
+                }`}
               >
-                {/* تصویر خبر */}
                 <img
                   src={Rectangle52}
                   alt={news.title}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  className="news-card-image absolute inset-0 h-full w-full object-cover"
                 />
 
-                {/* افکت تصویر */}
+                <div className="news-image-overlay absolute inset-0" />
+
+                <div className="news-light-effect absolute inset-0" />
+
+                {/* Favorite */}
                 <div
-                  className="pointer-events-none absolute inset-0
-                     bg-linear-to-r from-black/50 via-black/10 to-black/50
-                     opacity-0 transition-opacity duration-700
-                     group-hover:opacity-100"
-                />
-
-                {/* قلب علاقه‌مندی */}
-                <div className="absolute right-4 top-4 z-20 cursor-pointer rounded-full bg-gray-400 p-5.5">
+                  onClick={(event) => event.stopPropagation()}
+                  className="absolute right-2.5 top-2.5 z-30 sm:right-4 sm:top-4"
+                >
                   <HeartButton
-                    isLiked={isLiked}
+                    isLiked={favorite}
                     disabled={isPending}
-                    onClick={(e) => handleFavoriteClick(e, news.id, favorite)}
+                    onClick={(event) => handleFavoriteClick(event, news)}
                   />
                 </div>
 
-                {/* گرادینت برای خوانایی متن */}
-                <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/95 via-black/35 to-transparent" />
+                <div className="news-gradient absolute inset-0" />
 
-                {/* محتوای کارت */}
-                <div className="relative z-10 mt-auto w-full p-5 text-right text-white">
-                  {/* دسته‌بندی */}
-                  <div className="mb-3">
-                    <span className="inline-block rounded-full border border-teal-300 px-3 py-1 text-xs text-teal-200">
-                      {news.newsCatregoryName || "اخبار"}
-                    </span>
-                  </div>
-                  {/* عنوان */}
-                  <h3 className="mb-2 line-clamp-2 text-base font-bold leading-7 md:text-lg">
+                <div className="relative z-10 mt-auto w-full p-3 text-right text-white sm:p-5">
+                  <span className="inline-flex rounded-full border border-white/20 bg-white/15 px-2.5 py-1 text-[9px] font-medium backdrop-blur-md sm:px-3 sm:text-xs">
+                    {news.category || "اخبار"}
+                  </span>
+
+                  <h3
+                    className={`mt-2 line-clamp-2 font-bold leading-6 sm:mt-3 sm:leading-8 ${
+                      index === 0
+                        ? "text-sm sm:text-xl"
+                        : "text-[11px] sm:text-base"
+                    }`}
+                  >
                     {news.title}
                   </h3>
 
-                  {/* توضیحات */}
-                  <p className="line-clamp-2 text-xs leading-6 text-white/85 md:text-sm">
-                    {news.miniDescribe || news.describe}
+                  <p
+                    className={`mt-1.5 line-clamp-2 leading-5 text-white/75 sm:mt-2 sm:leading-6 ${
+                      index === 0
+                        ? "text-[10px] sm:text-sm"
+                        : "text-[9px] sm:text-xs"
+                    }`}
+                  >
+                    {news.description}
                   </p>
 
-                  {/* امتیاز و بازدید */}
-                  <div className="mt-4 flex items-center justify-between text-xs text-white/80">
-                    <div className="flex items-center gap-2">
-                      <img src={Vector8} alt="" className="h-4 w-4" />
-                      <span>{news.newsRate?.avg ?? 0}</span>
+                  <div className="mt-2.5 flex items-center gap-3 text-[9px] text-white/80 sm:mt-4 sm:gap-5 sm:text-xs">
+                    <div className="flex items-center gap-1.5">
+                      <img
+                        src={Vector8}
+                        alt=""
+                        className="h-3 w-3 object-contain sm:h-4 sm:w-4"
+                      />
+                      <span>{news.rate ?? "-"}</span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <span>{news.currentView ?? 0}</span>
-                      <img src={Vector9} alt="" className="h-4 w-4" />
+                    <div className="flex items-center gap-1.5">
+                      <img
+                        src={Vector9}
+                        alt=""
+                        className="h-3 w-3 object-contain sm:h-4 sm:w-4"
+                      />
+                      <span>{news.views ?? "-"}</span>
                     </div>
                   </div>
                 </div>
-              </Link>
+              </MotionLink>
             );
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

@@ -17,6 +17,7 @@ const verifyCodeSchema = Yup.object({
     .required("کد تأیید را وارد کنید.")
     .matches(/^\d{6}$/, "کد تأیید باید ۶ رقم باشد."),
 });
+
 function VerifyCodeStep2() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -25,6 +26,7 @@ function VerifyCodeStep2() {
 
   const verifyMutation = useVerifyMessage();
   const resendMutation = useSendVerifyMessage();
+
   const formik = useFormik({
     initialValues: {
       code: "",
@@ -70,13 +72,12 @@ function VerifyCodeStep2() {
   const [code, setCode] = useState(["", "", "", "", "", ""]);
 
   const handleChange = (value, index) => {
-    if (!/^\d?$/.test(value)) {
-      return;
-    }
+    if (!/^\d?$/.test(value)) return;
 
     const newCode = [...code];
     newCode[index] = value;
     setCode(newCode);
+
     formik.setFieldValue("code", newCode.join(""));
     formik.setFieldTouched("code", true, false);
 
@@ -92,12 +93,9 @@ function VerifyCodeStep2() {
       setCode(newCode);
       formik.setFieldValue("code", newCode.join(""));
     }
-    if (e.key === "Backspace" && code[index] === "" && index > 0) {
-      const previousInput = document.getElementById(
-        `register-code-${index - 1}`,
-      );
 
-      previousInput?.focus();
+    if (e.key === "Backspace" && code[index] === "" && index > 0) {
+      document.getElementById(`register-code-${index - 1}`)?.focus();
 
       const newCode = [...code];
       newCode[index - 1] = "";
@@ -143,12 +141,18 @@ function VerifyCodeStep2() {
 
   return (
     <AuthLayout image={verify2Image}>
-      <div dir="rtl" className="w-full max-w-100">
-        {/* دکمه بازگشت */}
+      <div dir="rtl" className="mx-auto w-full max-w-[400px]">
+        {/* بازگشت */}
         <button
           type="button"
           onClick={() => navigate("/register")}
-          className="mb-8 flex items-center gap-2 text-sm font-bold text-[#006B85]"
+          className="
+            mb-6 flex items-center gap-2
+            text-xs font-bold text-[#006B85]
+            transition-colors hover:text-[#009E89]
+            sm:mb-8 sm:text-sm
+            dark:text-[#24C6AE]
+          "
         >
           <span>←</span>
           بازگشت
@@ -156,16 +160,39 @@ function VerifyCodeStep2() {
 
         <form onSubmit={formik.handleSubmit}>
           {/* عنوان */}
-          <h1 className="text-center text-2xl font-bold text-[#009E89]">
+          <h1
+            className="
+            text-center text-xl font-extrabold
+            text-[#009E89] sm:text-2xl
+          "
+          >
             تأیید ایمیل
           </h1>
 
-          <p className="mt-3 text-center text-sm leading-6 text-[#353535]">
-            کد ارسال‌شده به ایمیل {email || "شما"} را وارد کنید.
+          <p
+            className="
+            mx-auto mt-3 max-w-[320px]
+            text-center text-xs leading-7
+            text-[#353535] sm:max-w-none sm:text-sm
+            dark:text-gray-300
+          "
+          >
+            کد ارسال‌شده به ایمیل
+            <span className="mx-1 font-bold text-[#009E89] dark:text-[#24C6AE] break-all">
+              {email || "شما"}
+            </span>
+            را وارد کنید.
           </p>
 
-          {/* ورودی‌های کد */}
-          <div dir="ltr" className="mt-8 flex justify-center gap-3">
+          {/* ورودی کد */}
+          <div
+            dir="ltr"
+            className="
+              mt-7 flex w-full items-center
+              justify-center gap-2
+              min-[380px]:gap-3 sm:mt-8 sm:gap-3
+            "
+          >
             {code.map((digit, index) => (
               <input
                 key={index}
@@ -176,41 +203,67 @@ function VerifyCodeStep2() {
                 onChange={(e) => handleChange(e.target.value, index)}
                 id={`register-code-${index}`}
                 onKeyDown={(e) => handleKeyDown(e, index)}
-                className={`h-13.75 w-13.75 rounded-xl border-2 bg-[#F3F3F3] text-center text-xl outline-none transition-colors ${
-                  formik.errors.code && formik.submitCount > 0
-                    ? "border-[#E53935] bg-[#FFF5F5]"
-                    : "border-transparent focus:border-[#009E89]"
-                }`}
+                className={`
+                  h-11 w-11 shrink-0 rounded-xl
+                  border-2 text-center text-lg
+                  font-bold outline-none transition-all
+                  min-[380px]:h-12 min-[380px]:w-12
+                  sm:h-13.75 sm:w-13.75 sm:text-xl
+                  bg-[#F3F3F3] dark:bg-[#283046]
+                  dark:text-white
+                  ${
+                    formik.errors.code && formik.submitCount > 0
+                      ? "border-[#E53935] bg-[#FFF5F5] dark:bg-red-500/10"
+                      : "border-transparent focus:border-[#009E89]"
+                  }
+                `}
                 aria-label={`رقم ${index + 1} کد تأیید`}
               />
             ))}
           </div>
+
           {(formik.touched.code || formik.submitCount > 0) &&
             formik.errors.code && (
-              <p className="mt-3 text-center text-sm text-red-500">
+              <p className="mt-3 text-center text-xs text-red-500 sm:text-sm">
                 {formik.errors.code}
               </p>
             )}
 
           {/* ارسال مجدد */}
-          <p className="mt-5 text-center text-sm text-[#353535]">
-            هنوز کد را دریافت نکرده‌اید؟
+          <div
+            className="
+            mt-5 flex flex-wrap items-center
+            justify-center gap-1 text-xs
+            sm:mt-6 sm:text-sm
+          "
+          >
+            <span className="text-[#353535] dark:text-gray-300">
+              هنوز کد را دریافت نکرده‌اید؟
+            </span>
+
             <button
               type="button"
               onClick={handleResendCode}
               disabled={resendMutation.isPending}
-              className="mr-1 font-bold text-[#009E89] disabled:opacity-50"
+              className="
+                font-bold text-[#009E89]
+                transition-colors hover:text-[#006B85]
+                disabled:opacity-50
+                dark:text-[#24C6AE]
+              "
             >
               {resendMutation.isPending ? "در حال ارسال..." : "ارسال مجدد"}
             </button>
-          </p>
+          </div>
 
-          {/* تأیید کد */}
-          <AuthButton type="submit" disabled={verifyMutation.isPending}>
-            {verifyMutation.isPending
-              ? "در حال بررسی..."
-              : "تأیید کد یکبار مصرف"}
-          </AuthButton>
+          {/* تأیید */}
+          <div className="mt-5 sm:mt-6">
+            <AuthButton type="submit" disabled={verifyMutation.isPending}>
+              {verifyMutation.isPending
+                ? "در حال بررسی..."
+                : "تأیید کد یکبار مصرف"}
+            </AuthButton>
+          </div>
         </form>
       </div>
     </AuthLayout>

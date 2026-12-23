@@ -78,6 +78,15 @@ const MyFavoraitNews = lazy(
 const SecuritySetting = lazy(
   () => import("../Pages/StudentPanel/SecuritySetting"),
 );
+const StudentSchedulesList = lazy(
+  () => import("../Pages/StudentPanel/StudentSchedulesList"),
+);
+const MyHomeWork = lazy(
+  () => import("../Pages/StudentPanel/MyHomework"),
+);
+const MyNotification = lazy(
+  () => import("../Pages/StudentPanel/StudentNotificationsList"),
+);
 const LogOut = lazy(() => import("../Pages/StudentPanel/LogOut"));
 
 function AppRoutes() {
@@ -180,9 +189,12 @@ function AppRoutes() {
 
             <Route path="my-courses-comments" element={<MyCoursesComments />} />
             <Route path="my-news-comments" element={<MyNewsComments />} />
+            <Route path="/student/my-class" element={<StudentSchedulesList />} />
 
             <Route path="favorite-courses" element={<MyFavoraitCourses />} />
             <Route path="favorite-news" element={<MyFavoraitNews />} />
+            <Route path="/student/my-home-work" element={<MyHomeWork />} />
+            <Route path="/student/my-notification" element={<MyNotification />} />            
 
             <Route path="security-settings" element={<SecuritySetting />} />
             <Route path="logout" element={<LogOut />} />

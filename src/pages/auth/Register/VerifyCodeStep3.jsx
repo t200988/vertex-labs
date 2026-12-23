@@ -23,14 +23,15 @@ const registerSchema = Yup.object({
     .required("تکرار رمز عبور الزامی است.")
     .oneOf([Yup.ref("password")], "رمزهای عبور یکسان نیستند."),
 });
+
 function VerifyCodeStep3() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // ایمیل تأییدشده از مرحله دوم
   const email = location.state?.email || "";
 
   const registerMutation = useRegister();
+
   const formik = useFormik({
     initialValues: {
       phoneNumber: "",
@@ -74,32 +75,70 @@ function VerifyCodeStep3() {
 
   return (
     <AuthLayout image={verify3Image}>
-      <div dir="rtl" className="w-full max-w-100">
+      <div dir="rtl" className="mx-auto w-full max-w-[400px]">
+        {/* بازگشت */}
         <button
           type="button"
           onClick={() => navigate("/register/step2", { state: { email } })}
-          className="mb-8 flex items-center gap-2 text-sm font-bold text-[#006B85]"
+          className="
+            mb-5 flex items-center gap-2
+            text-xs font-bold text-[#006B85]
+            transition-colors hover:text-[#009E89]
+            sm:mb-8 sm:text-sm
+            dark:text-[#24C6AE]
+          "
         >
           <span>←</span>
           بازگشت
         </button>
 
-        <h1 className="text-center text-2xl font-bold text-[#009E89]">
+        {/* عنوان */}
+        <h1
+          className="
+          text-center text-xl font-extrabold
+          text-[#009E89] sm:text-2xl
+        "
+        >
           تکمیل اطلاعات
         </h1>
 
-        <p className="mt-3 text-center text-sm text-[#353535]">
+        <p
+          className="
+          mt-2 text-center text-xs
+          leading-6 text-[#353535]
+          sm:mt-3 sm:text-sm
+          dark:text-gray-300
+        "
+        >
           اطلاعات حساب کاربری خود را وارد کنید.
         </p>
 
-        <p className="mt-4 text-center text-sm text-[#353535]">
-          ایمیل تأییدشده:{" "}
-          <span className="font-medium text-[#009E89]" dir="ltr">
+        {/* ایمیل */}
+        <div
+          className="
+          mt-3 flex flex-wrap items-center
+          justify-center gap-1 text-xs
+          sm:mt-4 sm:text-sm
+        "
+        >
+          <span className="text-[#353535] dark:text-gray-300">
+            ایمیل تأییدشده:
+          </span>
+
+          <span
+            className="
+              break-all font-medium
+              text-[#009E89] dark:text-[#24C6AE]
+            "
+            dir="ltr"
+          >
             {email || "یافت نشد"}
           </span>
-        </p>
+        </div>
+
         <form onSubmit={formik.handleSubmit}>
-          <div className="mt-6">
+          {/* شماره موبایل */}
+          <div className="mt-5 sm:mt-6">
             <FormInput
               placeholder="شماره موبایل"
               type="tel"
@@ -111,6 +150,7 @@ function VerifyCodeStep3() {
                 formik.touched.phoneNumber && formik.errors.phoneNumber,
               )}
             />
+
             {formik.touched.phoneNumber && formik.errors.phoneNumber && (
               <p className="mt-1 text-xs text-red-500">
                 {formik.errors.phoneNumber}
@@ -118,7 +158,8 @@ function VerifyCodeStep3() {
             )}
           </div>
 
-          <div className="mt-5">
+          {/* رمز عبور */}
+          <div className="mt-4 sm:mt-5">
             <FormInput
               placeholder="رمز عبور"
               type="password"
@@ -128,6 +169,7 @@ function VerifyCodeStep3() {
               onBlur={formik.handleBlur}
               error={Boolean(formik.touched.password && formik.errors.password)}
             />
+
             {formik.touched.password && formik.errors.password && (
               <p className="mt-1 text-xs text-red-500">
                 {formik.errors.password}
@@ -135,7 +177,8 @@ function VerifyCodeStep3() {
             )}
           </div>
 
-          <div className="mt-5">
+          {/* تکرار رمز عبور */}
+          <div className="mt-4 sm:mt-5">
             <FormInput
               placeholder="تکرار رمز عبور"
               type="password"
@@ -147,6 +190,7 @@ function VerifyCodeStep3() {
                 formik.touched.confirmPassword && formik.errors.confirmPassword,
               )}
             />
+
             {formik.touched.confirmPassword &&
               formik.errors.confirmPassword && (
                 <p className="mt-1 text-xs text-red-500">
@@ -155,17 +199,30 @@ function VerifyCodeStep3() {
               )}
           </div>
 
-          <AuthButton type="submit" disabled={registerMutation.isPending}>
-            {registerMutation.isPending ? "در حال ثبت‌نام..." : "ثبت نام"}
-          </AuthButton>
+          {/* ثبت نام */}
+          <div className="mt-5 sm:mt-6">
+            <AuthButton type="submit" disabled={registerMutation.isPending}>
+              {registerMutation.isPending ? "در حال ثبت‌نام..." : "ثبت نام"}
+            </AuthButton>
+          </div>
         </form>
 
-        <div className="mt-5 text-center text-sm">
-          <span className="text-[#353535]">حساب کاربری دارید؟</span>
+        {/* ورود */}
+        <div
+          className="
+          mt-4 flex flex-wrap items-center
+          justify-center gap-1 text-xs
+          sm:mt-5 sm:text-sm
+        "
+        >
+          <span className="text-[#353535] dark:text-gray-300">
+            حساب کاربری دارید؟
+          </span>
+
           <button
             type="button"
             onClick={() => navigate("/login")}
-            className="mr-1 font-bold text-[#009E89]"
+            className="font-bold text-[#009E89] dark:text-[#24C6AE]"
           >
             وارد شوید
           </button>
